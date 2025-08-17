@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Profile</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #8E2DE2, #4A00E0);
+      margin: 0;
+      color: white;
+    }
+
+    header {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.5em;
+    }
+
+    header a, header form button {
+      display: inline-block;
+      margin: 10px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background-color: #00e6e6;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.3s ease;
+    }
+
+    header a:hover, header form button:hover {
+      background-color: #00b3b3;
+    }
+
+    #profile-section {
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 30px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      font-size: 1.8em;
+    }
+
+    #profile-picture {
+      margin-top: 15px;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    #post-form textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1em;
+      resize: vertical;
+    }
+
+    #post-form button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-weight: bold;
+      background-color: #00e676;
+      border: none;
+      border-radius: 10px;
+      color: #000;
+      cursor: pointer;
+    }
+
+    #post-form button:hover {
+      background-color: #00c853;
+    }
+
+    #post-list {
+      margin-top: 20px;
+      list-style: none;
+      padding: 0;
+    }
+
+    #post-list li {
+      background-color: rgba(255, 255, 255, 0.15);
+      margin-bottom: 10px;
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    #post-status {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚀 My Profile</h1>
+    <a href="/">🏠 Home</a>
+    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit">🚪 Logout</button>
+    </form>
+  </header>
+
+  <section id="profile-section">
+    <h2>Welcome, <span style="color: #ffeb3b;">{{ user.username }}</span>!</h2>
+    <p>Email: {{ user.email }}</p>
+    <p id="bio">{{ user.bio }}</p>
+
+    {% if user.profile_picture %}
+      <img id="profile-picture" src="{{ user.profile_picture.url }}" alt="Profile Picture" width="100"><br>
+    {% else %}
+      <img id="profile-picture" src="{% static 'default-profile.png' %}" alt="Profile Picture" width="100"><br>
+    {% endif %}
+
+    <h3>📝 Create a Post</h3>
+    <form id="post-form">
+      <textarea id="post-content" rows="3" placeholder="Write something cool..." required></textarea><br>
+      <button type="submit">Post</button>
+    </form>
+    <p id="post-status"></p>
+
+    <h3>📬 Your Posts</h3>
+    <ul id="post-list"></ul>
+  </section>
+
+  <script>
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    function loadPosts() {
+      fetch('/api/get-posts/')
+        .then(res => res.json())
+        .then(data => {
+          const postList = document.getElementById('post-list');
+          postList.innerHTML = '';
+          data.posts.forEach(post => {
+            const li = document.createElement('li');
+            li.textContent = `${post.created_at}: ${post.content}`;
+            postList.appendChild(li);
+          });
+        });
+    }
+
+    // Load on page load
+    loadPosts();
+
+    document.getElementById('post-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const content = document.getElementById('post-content').value;
+
+      fetch('/api/create-post/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ content: content })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.message) {
+          document.getElementById('post-status').innerText = "✅ " + data.message;
+          document.getElementById('post-form').reset();
+          loadPosts();
+        } else {
+          document.getElementById('post-status').innerText = "❌ " + data.error;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Social Media - Home</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header>
+    <h1>Social Media App</h1>
+    <nav>
+      <a href="{% url 'login' %}">Login</a>
+      <a href="{% url 'register' %}">Register</a>
+       <a href="{% url 'profile' %}">Profile</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Recent Posts</h2>
+    <div id="posts-container">Loading posts...</div>
+  </main>
+
+  <script>
+       src="{% static 'js/index.js' %}"
+    // Fetch posts from API and display them
+    fetch('/api/get-posts/')
+  // Replace admin with actual username if needed
+
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not OK');
+        }
+        return response.json();
+      })
+      .then(posts => {
+        const container = document.getElementById('posts-container');
+        container.innerHTML = '';  // Clear "Loading..."
+
+        if (posts.length === 0) {
+          container.innerHTML = '<p>No posts available.</p>';
+          return;
+        }
+
+        posts.forEach(post => {
+          const postDiv = document.createElement('div');
+          postDiv.classList.add('post');
+          postDiv.innerHTML = `
+            <h3>${post.title}</h3>
+            <p>${post.content}</p>
+            <small>Posted by: ${post.author || 'Unknown'} </small>
+            <hr/>
+          `;
+          container.appendChild(postDiv);
+        });
+      })
+      .catch(error => {
+        document.getElementById('posts-container').innerHTML = `<p>Error loading posts: ${error}</p>`;
+      });
+  </script>
+</body>
+</html>
