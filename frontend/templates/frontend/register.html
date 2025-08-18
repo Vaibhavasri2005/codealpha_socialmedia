@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+<body>
+  <h2>Register</h2>
+
+  <form id="register-form">
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="email" id="email" placeholder="Email" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button type="submit">Register</button>
+  </form>
+
+  <p id="status-msg" style="color: red;"></p>
+
+  <script>
+    document.getElementById('register-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      fetch('/api/register/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username: document.getElementById('username').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        }),
+        credentials: 'include' // ✅ Add this to allow session login after registration
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.message) {
+          alert(data.message);  // Show success message
+          window.location.href = '/login/';  // Or auto-login if you want
+        } else {
+          document.getElementById('status-msg').innerText = data.error || 'Registration failed';
+        }
+      })
+      .catch(error => {
+        document.getElementById('status-msg').innerText = 'Error: ' + error.message;
+        console.error('Registration error:', error);
+      });
+    });
+  </script>
+</body>
+</html>

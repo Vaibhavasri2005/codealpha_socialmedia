@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Posts</title>
+</head>
+<body>
+    <h1>All Posts</h1>
+    {% for post in posts %}
+        <div style="border:1px solid #ccc; padding:10px; margin:10px;">
+            <p><strong>{{ post.user.username }}</strong> - {{ post.created_at }}</p>
+            <p>{{ post.content }}</p>
+            {% if post.image %}
+                <img src="{{ post.image.url }}" alt="Post image" width="200">
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No posts yet.</p>
+    {% endfor %}
+</body>
+</html>
