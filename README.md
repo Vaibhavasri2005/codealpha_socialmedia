@@ -19,3 +19,7 @@ A simple social media application built with **Django** where users can register
    ```bash
    git clone https://github.com/YOUR-USERNAME/django-social-media.git
    cd django-social-media
+## 📸 Screenshots
+
+### 🏠 Home Page
+![Home Page](screenshots/home.png)
